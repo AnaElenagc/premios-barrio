@@ -54,7 +54,10 @@ main{padding-block:48px 72px}
 .card .d{font-size:20px;margin-top:10px;max-width:46ch}
 .count{margin-bottom:14px;font-weight:500}
 #people{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:28px}
-#people button{min-height:56px;padding:8px 16px;border-radius:14px;background:var(--w);text-align:left;font-weight:500;line-height:1.2;overflow-wrap:anywhere}
+#people button{min-height:72px;padding:10px 8px;border-radius:14px;background:var(--w);text-align:center;line-height:1.25;overflow-wrap:anywhere}
+#people b,#people small{display:block}
+#people b{font-size:19px}
+#people small{font-size:15px;margin-top:2px}
 #people button:hover{box-shadow:inset 0 0 0 3px var(--k)}
 #people [aria-pressed=true]{background:var(--m);color:var(--w)}
 .nav2{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:28px}
@@ -167,10 +170,10 @@ function ballot(){
  $('bar').replaceChildren(...CATS.map((c,i)=>el('i',null,i===s.i?'now':s.picks[c.id]?'ok':'')));
  $('count').textContent=`Categoría ${s.i+1} de ${CATS.length}`;
  $('cat').textContent=name;$('desc').textContent=desc;$('desc').hidden=!desc;
- $('people').replaceChildren(...PEOPLE.filter(p=>p.id!==s.me).map(p=>{const b=el('button',p.name);b.setAttribute('aria-pressed',s.picks[id]===p.id);
+ $('people').replaceChildren(...PEOPLE.filter(p=>p.id!==s.me).map(p=>{const b=el('button');b.dataset.id=p.id;b.append(el('b',p.name));if(p.area)b.append(' ',el('small',p.area));b.setAttribute('aria-pressed',s.picks[id]===p.id);
   b.onclick=()=>{if(!s.me){$('hero').scrollIntoView();$('me').focus();return}
    if(s.picks[id]===p.id)delete s.picks[id];else s.picks[id]=p.id;keep();ballot();
-   [...$('people').children].find(x=>x.textContent===p.name)?.focus({preventScroll:true})};return b}));
+   [...$('people').children].find(x=>x.dataset.id===String(p.id))?.focus({preventScroll:true})};return b}));
  $('prev').style.visibility=s.i&&!s.rev?'visible':'hidden';
  $('next').textContent=s.rev?'Volver a la revisión':s.i===CATS.length-1?'Revisar votos':s.picks[id]?'Siguiente':'Saltar';
 }
