@@ -245,7 +245,7 @@ function ballot(){
  const {id,name,desc}=CATS[s.i];
  $('vote').hidden=!s.me;
  $('bar').replaceChildren(...CATS.map((c,i)=>el('i',null,i===s.i?'now':s.picks[c.id]?'ok':'')));
- $('count').textContent=`Categoría ${s.i+1} de ${CATS.length}`;
+ $('count').textContent=`Categoría ${s.i+1} de ${CATS.length} · Vota ${nameOf(s.me)}`;
  $('cat').textContent=name;$('desc').textContent=desc;$('desc').hidden=!desc;
  $('people').replaceChildren(...PEOPLE.filter(p=>p.id!==s.me).map(p=>{const b=el('button');b.dataset.id=p.id;b.append(el('b',p.name));if(p.area)b.append(' ',el('small',p.area));b.setAttribute('aria-pressed',s.picks[id]===p.id);
   b.onclick=()=>{if(!s.me){$('hero').scrollIntoView();$('me').focus();return}
@@ -264,6 +264,8 @@ function review(){
   l.append(el('span',c.name),s.picks[c.id]?el('b',nameOf(s.picks[c.id])):el('span','Sin voto','none'),b);return l}));
  $('send').disabled=n<CATS.length;$('msg').textContent='';
 }
+// Al cambiar de nombre, la votación en pantalla (de otra persona) se oculta hasta empezar
+$('me').onchange=()=>{if(!s.me)return;const same=+$('me').value===s.me;for(const x of['vote','review'])$(x).hidden=!same||x!==s.view};
 $('who').onsubmit=e=>{e.preventDefault();const m=+$('me').value;if(!m)return;if(m!==s.me){s.me=m;s.picks={};s.i=0;s.rev=false}show('vote')};
 $('mute').onclick=()=>{mute=!mute;write('barrio-silencio',mute);if(mute)speechSynthesis?.cancel();ballot()};
 $('prev').onclick=()=>{s.i--;show('vote')};
@@ -328,14 +330,15 @@ async function start(){
  try{const d=await rpc('get_ballot',{device_id:DEV});PEOPLE=d.people;CATS=d.cats;
   if(!d.open)return wait('La votación ya cerró','Los ganadores se anuncian en la entrega de diplomas.');
   if(d.voted)return wait('¡Ya votaste!','Desde este dispositivo ya se envió una votación. Cada persona vota desde su propio celular o computadora.');
+  if(PEOPLE.length&&PEOPLE.every(p=>p.done))return wait('¡Ya votaron todos!','Los ganadores se anuncian en la entrega de diplomas.');
   if(PEOPLE.length<2)return wait('La votación abre pronto','Estamos terminando la lista de participantes.');
  }catch{return wait('No pudimos cargar la votación','Revisa tu conexión y vuelve a abrir la página.')}
  $('n').textContent=CATS.length;$('who').hidden=false;$('wait').hidden=true;
- if(!nameOf(s.me))s={me:0,i:0,picks:{},view:'vote'};
+ if(!PEOPLE.some(p=>p.id===s.me&&!p.done))s={me:0,i:0,picks:{},view:'vote'};
  for(const k in s.picks)if(!CATS.some(c=>c.id===k)||!nameOf(s.picks[k])||s.picks[k]===s.me)delete s.picks[k];
  const gap=CATS.findIndex(c=>!s.picks[c.id]); // no se salta ninguna
  s.i=Math.min(s.i,CATS.length-1);if(gap>=0){s.rev=false;if(s.view==='review'||s.i>gap){s.i=gap;s.view='vote'}}
- for(const p of PEOPLE)$('me').append(new Option(p.name,p.id));
+ for(const p of PEOPLE)if(!p.done)$('me').append(new Option(p.name,p.id));
  $('me').value=s.me||'';
  show(s.view==='review'?'review':'vote',false);
 }
