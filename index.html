@@ -23,9 +23,11 @@ button{cursor:pointer;border:0;background:none}
 .btn:disabled{background:#d5d5d8;color:#55555c;cursor:default}
 .lnk{min-height:44px;padding:8px 4px;text-decoration:underline;text-underline-offset:4px}
 
-header{background:var(--m);color:var(--w);overflow:hidden}
+header{background:var(--k);color:var(--w);overflow:hidden}
 header .in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:32px;min-height:560px;padding-block:28px 48px}
 header :focus-visible{outline-color:var(--w)}
+header .btn{background:var(--m)}
+header .btn:hover{background:#c40d51}
 .txt{display:flex;flex-direction:column;align-items:flex-start;gap:20px}
 .txt .logo{width:190px;margin:0 0 auto -2px}
 h1{font-size:clamp(42px,6vw,76px)}
@@ -102,7 +104,7 @@ footer :focus-visible{outline-color:var(--w)}
    <div><select id="me" required><option value="">Elige tu nombre</option></select><button class="btn">Empezar a votar</button></div>
   </form>
  </div>
- <img class="top" src="trompo-celeste.png" alt="">
+ <img class="top" src="trompo-magenta.png" alt="">
 </div></header>
 
 <main class="in">
