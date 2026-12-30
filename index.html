@@ -68,7 +68,7 @@ main{padding-block:48px 72px}
 .rows li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:16px;align-items:center;padding:8px 0;border-bottom:1px solid #d5d5d8}
 .rows b{color:var(--m)}
 .none{color:#66666d}
-#done{text-align:center}#done img{width:210px;margin-bottom:24px}#done .btn{margin-top:28px}
+#done{text-align:center}#done img{width:210px;margin-bottom:24px}#joke{white-space:pre-line;font-size:22px;max-width:34ch;margin:20px auto 0;text-wrap:balance}
 .res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:36px 48px;margin-top:36px}
 .res h3{font-size:18px;font-weight:500;line-height:1.25}
 .res .win{font-size:30px;font-weight:700;line-height:1.1;color:var(--m);margin:4px 0 12px}
@@ -96,7 +96,7 @@ footer :focus-visible{outline-color:var(--w)}
  <div class="txt">
   <img class="logo" src="logo-blanco.png" alt="Barrio">
   <h1>Premios Barrio Awards 2026</h1>
-  <p>Vota por tu gente en <span id="n">16</span> categorías creativas. No vale paltearse.</p>
+  <p>Vota por tu gente en <span id="n">15</span> categorías creativas. No vale paltearse.</p>
   <form class="who" id="who" hidden>
    <label for="me">¿Quién eres?</label>
    <div><select id="me" required><option value="">Elige tu nombre</option></select><button class="btn">Empezar a votar</button></div>
@@ -126,9 +126,8 @@ footer :focus-visible{outline-color:var(--w)}
  </section>
  <section id="done" class="wide" hidden>
   <img src="trompo-magenta.png" alt="">
-  <h2 tabindex="-1">Tus votos ya están en juego</h2>
-  <p>Los ganadores se anuncian en la entrega de diplomas.</p>
-  <button class="btn" id="again">Que vote otra persona</button>
+  <h2 tabindex="-1">¡Gracias por votar!</h2>
+  <p id="joke"></p>
  </section>
  <section id="results" class="wide" hidden>
   <h2 tabindex="-1">Resultados</h2>
@@ -150,6 +149,22 @@ const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let PEOPLE=[],CATS=[];
 const nameOf=id=>PEOPLE.find(p=>p.id===id)?.name||'';
 
+const JOKES=[
+ '¿Qué le dice un diseñador a otro?\nNos vemos en la versión final_final_ahora_sí.',
+ '¿Cuál es el animal favorito del community manager?\nEl hashtag-to.',
+ '—El cliente pidió un cambio chiquito.\n—¿Cuál?\n—Todo.',
+ '¿Por qué el logo fue al gimnasio?\nPorque el cliente lo quería más grande.',
+ '¿Qué hace una abeja en la agencia?\nZumba en las reuniones.',
+ '¿Cómo se despiden los de Medios?\nNos vemos en la próxima pauta.',
+ '—¿Para cuándo lo necesitas?\n—Para ayer.\n—Entonces ya se venció, qué pena.',
+ '¿Qué le dijo un café a otro?\nTú sí que me quitas el sueño.',
+ '¿Por qué la IA nunca llega tarde?\nPorque siempre está bien entrenada.',
+ '¿Qué le dijo el lunes al viernes?\nA ti sí te quieren, ¿no?',
+ '¿Qué hace un trompo en la oficina?\nLe da vueltas al asunto.',
+ '¿Cuál es el colmo de un diseñador?\nQue su vida no tenga Ctrl + Z.',
+ '—¿Tienes un minuto?\nY así empezó una reunión de dos horas.',
+ '¿Qué le dijo el Excel al Word?\nTú tienes mucho texto, yo tengo fórmula.',
+ '¿Por qué el wifi terminó con la laptop?\nPorque ya no había conexión.'];
 const $=i=>document.getElementById(i);
 const el=(t,txt,c)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e};
 let s={me:0,i:0,picks:{},view:'vote',...read('barrio-borrador',{})};
@@ -198,11 +213,10 @@ $('prev').onclick=()=>{s.i--;show('vote')};
 $('next').onclick=()=>{if(!s.me){$('hero').scrollIntoView();$('me').focus()}else if(s.i<CATS.length-1&&!s.rev){s.i++;show('vote')}else show('review')};
 $('send').onclick=async()=>{$('send').disabled=true;$('msg').textContent='Enviando…';
  try{const r=await rpc('cast_ballot',{voter:s.me,picks:s.picks});
-  if(r==='ok'){s={me:0,i:0,picks:{},view:'vote'};$('me').value='';show('done');s.view='vote';keep();return}
+  if(r==='ok'){s={me:0,i:0,picks:{},view:'vote'};$('me').value='';$('joke').textContent=JOKES[Math.floor(Math.random()*JOKES.length)];show('done');s.view='vote';keep();return}
   $('msg').textContent=r==='already'?`Ya hay votos enviados a nombre de ${nameOf(s.me)}. Si no fuiste tú, avisa a quien organiza.`:r==='closed'?'La votación ya cerró.':'No se pudieron guardar tus votos. Inténtalo otra vez.';
   $('send').disabled=r!=='invalid'}
  catch{$('msg').textContent='No se pudieron guardar tus votos. Inténtalo otra vez.';$('send').disabled=false}};
-$('again').onclick=()=>{show('vote',false);$('hero').scrollIntoView();$('me').focus()};
 $('keyf').onsubmit=async e=>{e.preventDefault();$('restxt').textContent='Cargando…';
  try{const d=await rpc('get_results',{access_key:$('key').value.trim()});if(d)results(d);else{$('res').replaceChildren();$('restxt').textContent='Esa clave no es correcta.'}}
  catch{$('restxt').textContent='No se pudieron cargar los resultados. Inténtalo otra vez.'}};
