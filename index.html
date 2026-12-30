@@ -326,6 +326,7 @@ addEventListener('hashchange',()=>location.reload());
 
 const wait=(h,p)=>{$('waith').textContent=h;$('waitp').textContent=p;$('who').hidden=true;for(const x of['vote','review','done'])$(x).hidden=true;$('wait').hidden=false};
 async function start(){
+ if(location.hash==='#limpiar'){s={me:0,i:0,picks:{},view:'vote'};keep();history.replaceState(null,'',location.pathname)} // borra la votación a medias de este dispositivo
  if(['#admin','#resultados'].includes(location.hash))return admin();
  try{const d=await rpc('get_ballot',{device_id:DEV});PEOPLE=d.people;CATS=d.cats;
   if(!d.open)return wait('La votación ya cerró','Los ganadores se anuncian en la entrega de diplomas.');
