@@ -170,7 +170,7 @@ footer :focus-visible{outline-color:var(--w)}
   </div>
  </section>
 </main>
-<footer><div class="in"><span>Un voto por persona. El panel muestra quién ya votó y los totales por categoría.</span><a class="lnk" href="#admin" style="color:inherit">Administración</a></div></footer>
+<footer><div class="in"><span>Un voto por persona y por dispositivo. El panel muestra quién ya votó y los totales por categoría.</span><a class="lnk" href="#admin" style="color:inherit">Administración</a></div></footer>
 
 <script>
 {
@@ -180,6 +180,8 @@ const rpc=async(fn,args={})=>{const r=await fetch(URL_+fn,{method:'POST',headers
  if(!r.ok)throw Error(r.status);return r.json()};
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+// Identificador al azar de este navegador: un voto por dispositivo
+let DEV=read('barrio-equipo','');if(!DEV){DEV=crypto.randomUUID();write('barrio-equipo',DEV)}
 let PEOPLE=[],CATS=[];
 const nameOf=id=>PEOPLE.find(p=>p.id===id)?.name||'';
 
@@ -267,9 +269,9 @@ $('mute').onclick=()=>{mute=!mute;write('barrio-silencio',mute);if(mute)speechSy
 $('prev').onclick=()=>{s.i--;show('vote')};
 $('next').onclick=()=>{if(!s.me){$('hero').scrollIntoView();$('me').focus()}else if(s.i<CATS.length-1&&!s.rev){s.i++;show('vote')}else show('review')};
 $('send').onclick=async()=>{$('send').disabled=true;$('msg').textContent='Enviando…';
- try{const r=await rpc('cast_ballot',{voter:s.me,picks:s.picks});
-  if(r==='ok'){s={me:0,i:0,picks:{},view:'vote'};$('me').value='';$('joke').textContent=JOKES[Math.floor(Math.random()*JOKES.length)];show('done');s.view='vote';keep();return}
-  $('msg').textContent=r==='already'?`Ya hay votos enviados a nombre de ${nameOf(s.me)}. Si no fuiste tú, avisa a quien organiza.`:r==='closed'?'La votación ya cerró.':r==='incomplete'?'Falta votar en alguna categoría. Recarga la página para completarla.':'No se pudieron guardar tus votos. Inténtalo otra vez.';
+ try{const r=await rpc('cast_ballot',{voter:s.me,picks:s.picks,device_id:DEV});
+  if(r==='ok'){s={me:0,i:0,picks:{},view:'vote'};$('me').value='';$('joke').textContent=JOKES[Math.floor(Math.random()*JOKES.length)];$('who').hidden=true;show('done');s.view='vote';keep();return}
+  $('msg').textContent=r==='already'?`Ya hay votos enviados a nombre de ${nameOf(s.me)}. Si no fuiste tú, avisa a quien organiza.`:r==='device'?'Desde este dispositivo ya se envió una votación. Cada persona vota desde su propio celular o computadora.':r==='closed'?'La votación ya cerró.':r==='incomplete'?'Falta votar en alguna categoría. Recarga la página para completarla.':'No se pudieron guardar tus votos. Inténtalo otra vez.';
   $('send').disabled=r!=='invalid'}
  catch{$('msg').textContent='No se pudieron guardar tus votos. Inténtalo otra vez.';$('send').disabled=false}};
 
@@ -323,8 +325,9 @@ addEventListener('hashchange',()=>location.reload());
 const wait=(h,p)=>{$('waith').textContent=h;$('waitp').textContent=p;$('who').hidden=true;for(const x of['vote','review','done'])$(x).hidden=true;$('wait').hidden=false};
 async function start(){
  if(['#admin','#resultados'].includes(location.hash))return admin();
- try{const d=await rpc('get_ballot');PEOPLE=d.people;CATS=d.cats;
+ try{const d=await rpc('get_ballot',{device_id:DEV});PEOPLE=d.people;CATS=d.cats;
   if(!d.open)return wait('La votación ya cerró','Los ganadores se anuncian en la entrega de diplomas.');
+  if(d.voted)return wait('¡Ya votaste!','Desde este dispositivo ya se envió una votación. Cada persona vota desde su propio celular o computadora.');
   if(PEOPLE.length<2)return wait('La votación abre pronto','Estamos terminando la lista de participantes.');
  }catch{return wait('No pudimos cargar la votación','Revisa tu conexión y vuelve a abrir la página.')}
  $('n').textContent=CATS.length;$('who').hidden=false;$('wait').hidden=true;
